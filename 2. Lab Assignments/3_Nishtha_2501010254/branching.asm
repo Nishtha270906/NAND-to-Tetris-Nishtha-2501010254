@@ -1,0 +1,16 @@
+@R0
+D=M
+@R1
+D=D-M
+@EQUAL
+D;JEQ
+@R2
+M=0
+@END
+0;JMP
+(EQUAL)
+@R2
+M=1
+(END)
+@END
+0;JMP

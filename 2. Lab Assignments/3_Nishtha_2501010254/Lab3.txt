@@ -1,0 +1,26 @@
+LAB 3: CPU ARCHITECTURE AND DIAGNOSTIC TESTING
+
+1. THREE HACK ASSEMBLY PROGRAMS:
+- arithmetic.asm: computes (R0 + R1) - 1 into R2.
+- branching.asm: sets R2 = 1 if R0 == R1, else R2 = 0.
+- loop.asm: sums numbers from R0 down to 1 into R1.
+
+2. BINARY ENCODING (SAMPLE):
+- @0        -> 0000000000000000 (A-instruction, address 0)
+- D=M       -> 1111110000010000 (C-instruction: comp=M, dest=D, jump=none)
+- @1        -> 0000000000000001 (A-instruction, address 1)
+- D=D+M     -> 1111000010010000 (C-instruction: comp=D+M, dest=D, jump=none)
+- D=D-1     -> 1110001110010000 (C-instruction: comp=D-1, dest=D, jump=none)
+
+- @10       -> 0000000000001010 (A-instruction, address 10)
+- D=A       -> 1110110000010000 (C-instruction: comp=A, dest=D, jump=none)
+- D;JGT     -> 1110001100000001 (C-instruction: comp=D, dest=none, jump=JGT)
+
+3. CPU.HDL & COMPUTER.HDL:
+- Implemented CPU.hdl and Computer.hdl in HDL and tested in Hardware Simulator.
+
+4. MANUAL FETCH-DECODE-EXECUTE TRACE (3 INSTRUCTIONS):
+Suppose RAM[0] = 4, RAM[1] = 6, starting at PC = 0:
+- PC=0 (@0): Fetch @0 -> Decode A-instruction (addr 0) -> Execute: A=0, M=RAM[0]=4, PC=1.
+- PC=1 (D=M): Fetch D=M -> Decode C-instruction (comp=M, dest=D) -> Execute: D=4, PC=2.
+- PC=2 (@1): Fetch @1 -> Decode A-instruction (addr 1) -> Execute: A=1, M=RAM[1]=6, PC=3.
