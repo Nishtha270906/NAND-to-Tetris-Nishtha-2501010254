@@ -1,0 +1,63 @@
+LAB 4 ASSESSMENT: WAVEFORM ANALYSIS AND INSTRUCTION CYCLE
+Course: NAND TO TETRIS - I (ETCCNT301)
+
+1. WAVEFORM TRACE ACROSS >= 5 CLOCK CYCLES:
+Sample program:
+@5
+D=A
+@0
+M=D
+@6
+D=D+A
+
+Cycle-by-cycle trace:
+- Cycle 0 (@5): A = 5, PC -> 1
+- Cycle 1 (D=A): D = 5, PC -> 2
+- Cycle 2 (@0): A = 0, PC -> 3
+- Cycle 3 (M=D): writeM = 1, addressM = 0, outM = 5, RAM[0] = 5, PC -> 4
+- Cycle 4 (@6): A = 6, PC -> 5
+- Cycle 5 (D=D+A): ALU out = 11, D = 11, PC -> 6
+
+2. FETCH-DECODE-EXECUTE TIMING VALIDATION (3 INSTRUCTIONS):
+- Instruction 1 (@5 at PC=0):
+  * Fetch completes: Cycle 0 when ROM outputs instruction at pc=0.
+  * Decode completes: Cycle 0 as bit 15 (0 = A-instruction) and address bits route to ARegister path.
+  * Execute completes: At clock edge (tock) of Cycle 0 when A = 5 and PC = 1.
+
+- Instruction 2 (D=A at PC=1):
+  * Fetch completes: Cycle 1 when ROM outputs instruction at pc=1.
+  * Decode completes: Cycle 1 as C-instruction bits select comp=A, dest=D, jump=none.
+  * Execute completes: At clock edge (tock) of Cycle 1 when D = 5 and PC = 2.
+
+- Instruction 3 (M=D at PC=3, with A=0, D=5):
+  * Fetch completes: Cycle 3 when ROM outputs instruction at pc=3.
+  * Decode completes: Cycle 3 as C-instruction sets comp=D, dest=M (writeM=1), addressM=0.
+  * Execute completes: At clock edge (tock) of Cycle 3 when RAM[0] = 5 and PC = 4.
+
+3. ALU FLAGS (zr, ng) AND CONDITIONAL JUMP CORRECTNESS:
+- Example (D;JEQ): When computing (x - y) into D, if x == y then ALU output is 0 and zr = 1. Jump condition (JEQ AND zr) becomes true and PC jumps to target address.
+- If flag logic is wrong: If zr is inverted (1 when non-zero, 0 when zero), D;JEQ fails to jump on equality and jumps when unequal, causing wrong branches or infinite loops. Similarly, wrong ng logic breaks comparisons like JLT.
+
+4. MACHINE-LEVEL TRACE WITH MEMORY-MAPPED I/O:
+Sample program:
+@KBD
+D=M
+@SCREEN
+M=D
+
+- @KBD loads 24576 (binary: 0110 0000 0000 0000) into A.
+- D=M sends addressM = 24576 to Memory chip; address decoder routes Keyboard key code into inM -> D.
+- @SCREEN loads 16384 (binary: 0100 0000 0000 0000) into A.
+- M=D sets addressM = 16384, outM = D, writeM = 1; Memory decoder routes write to Screen memory map to update display pixels.
+
+5. HACK TOOLCHAIN VS. REAL C TOOLCHAIN & DIAGRAM:
+- Hack Toolchain: Hack ASM (.asm) -> Assembler -> 16-bit Binary (.hack) -> ROM (no separate linker or OS loader).
+- Real C Toolchain: C source (.c) -> Compiler -> Assembly (.s) -> Assembler -> Object (.o) -> Linker (links symbols/libraries into executable) -> Loader (OS loads executable into memory and runs it).
+
+Diagram:
+[Hack ASM (.asm)] ---> [Assembler] ---> [Binary (.hack)] ---> [ROM]
+
+[C Source (.c)] ---> [Compiler] ---> [Assembly (.s)] ---> [Assembler]
+                                                                |
+                                                                v
+[Running Process in RAM] <--- [Loader (OS)] <--- [Executable] <--- [Linker + Libs] <--- [Object (.o)]
